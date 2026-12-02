@@ -420,6 +420,26 @@ As always, take query types from the term's `get_term_info` `Queries` array:
 - Expression `expression_extent` is the fraction of the cluster's cells expressing the gene, and only genes with extent > 0.2 are loaded. `expression_level` is the mean (counts per million) over the cells that express the gene.
 - To find scRNAseq-bearing terms, filter `search_terms` with `hasscrnaseq`.
 
+### Bulk RNA-seq of driver-sorted cells
+
+**When to use:** User asks for the transcriptome of cells labelled by a driver line (split-GAL4 or GAL4), or which neurons sorted by a driver express a gene. These are bulk RNA-seq samples, not single cells: each Sample is one population of cells sorted (FACS, hand-picking or nuclear affinity purification) by a driver.
+
+Curated in [vfb-EPseq-ontology](https://github.com/VirtualFlyBrain/vfb-EPseq-ontology), with `VFBseq_` ids. Each Sample is an instance of its driver's expression pattern class (`VFBexp_...`), is *composed primarily of* the cell type the driver labels where the authors name one, and has tissue, stage and (unless the flies were of mixed sexes) sex. Its genes have an `expression_level` but no extent.
+
+| Question | Start from | `query_type` |
+|---|---|---|
+| Genes expressed in a sample | the Sample | `BulkRNAseqSampleExpression` |
+| Samples expressing a gene | the gene (FBgn) | `BulkRNAseqSamplesExpressing` |
+| Samples sorted by a driver | the driver's expression pattern class (`VFBexp_...`) | `BulkRNAseqSamplesOfDriver` |
+| Samples of a cell type (and its subclasses) | the FBbt class | `anatBulkRNAseqQuery` |
+| A dataset's samples | the Dataset | `BulkRNAseqSamplesInDataset` |
+
+**Caveats:**
+- `expression_level` is the authors' TPM, or counts per million computed from their counts where they give only counts; the `unit` column says which (TPM or CPM). Compare levels within a dataset, not across datasets.
+- Genes with a level of 0 are not loaded, so a gene missing from a sample was not detected there; it is not a sign of missing data.
+- A driver can label more than one cell type, and its cells can include others; say the sample is of the driver's cells, and give the cell type only as the authors' typing.
+- A cell type with both scRNAseq clusters and bulk samples offers both `anatScRNAseqQuery` and `anatBulkRNAseqQuery`; check both when asked for its transcriptome.
+
 ---
 
 ## Split-GAL4 Combination Publications Workflow
